@@ -1,7 +1,7 @@
 // Change ce numéro à chaque mise à jour de l'appli pour forcer le rafraîchissement
-const CACHE = 'glucides-v3';
+const CACHE = 'glucides-v4';
 const FILES = ['./', 'index.html', 'data.json', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'scanner.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
