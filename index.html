@@ -44,6 +44,16 @@ header small{display:block;color:#aab6cc;font-size:13px;margin-top:4px}
   </div>
 </header>
 
+
+<style>
+#inst{background:var(--acc);color:#fff;padding:12px 16px}
+#inst div{max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#inst p{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+#inst button{flex:none;border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:800;background:#fff;color:var(--acc)}
+#inst .x{background:none;color:#fff;padding:0 8px;font-size:20px}
+</style>
+<div id="inst" hidden><div><p id="instt"></p><span><button id="instb" hidden>Installer</button><button class="x" id="instx" aria-label="Fermer">✕</button></span></div></div>
+
 <style>
 main{max-width:720px;margin:0 auto;padding:14px 16px}
 .search{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
@@ -316,6 +326,22 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   foods=d.a.map(a=>({id:'c'+a[5],n:a[0],g:a[1],s:a[2],fi:a[3],grp:groups[a[4]]}));
   index();renderAll();
 }).catch(()=>{$('#res').innerHTML='<li class="empty">Impossible de charger la table. Recharge la page.</li>'});
+
+
+/* bandeau d'installation */
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let hid=false;try{hid=localStorage.getItem('gl_inst')==='1'}catch(e){}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const bar=$('#inst');
+  $('#instx').onclick=()=>{bar.hidden=true;try{localStorage.setItem('gl_inst','1')}catch(e){}};
+  if(!standalone&&!hid){
+    if(ios){$('#instt').innerHTML='Installe l\'appli : touche <b>Partager</b> <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="#fff" stroke-width="1.8" style="vertical-align:-3px"><path d="M8 1v11M4 5l4-4 4 4M3 8H1v9h14V8h-2"/></svg> en bas de Safari, puis <b>Sur l\'écran d\'accueil</b>.';bar.hidden=false}
+    let ev=null;
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#instt').textContent='Installe l\'appli sur ton téléphone, elle marche même sans internet.';$('#instb').hidden=false;bar.hidden=false});
+    $('#instb').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;bar.hidden=true};
+  }
+}
 
 /* mode hors ligne */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
