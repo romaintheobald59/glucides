@@ -314,10 +314,10 @@ async function searchOFF(q){
     const g=h.nutriments&&parseFloat(h.nutriments.carbohydrates_100g);
     const name=(h.product_name_fr||h.product_name||'').trim();
     if(!name||g==null||isNaN(g)||g>100)continue;
-    const brand=(Array.isArray(h.brands)?h.brands:String(h.brands||'').split(',')).map(b=>String(b).replace(/^[a-z]{2}:/,'').trim()).filter(Boolean)[0]||'';
+    const brand=(Array.isArray(h.brands)?h.brands:String(h.brands||'').split(',')).map(b=>String(b).replace(/^[a-z]{2}:/,'').trim()).filter(b=>b&&b.length<26)[0]||'';
     const k=norm(name+' '+brand);
     if(t.some(w=>k.indexOf(w)<0))continue;
-    const sig=norm(name)+'|'+norm(brand)+'|'+g;if(seen.has(sig))continue;seen.add(sig);
+    const sig=norm(name).replace(/\(.*?\)/g,'').replace(/\bx\s?\d+\b|\b\d+\s?(g|x|pieces?)\b/g,'').replace(/\s+/g,' ').trim()+'|'+g;if(seen.has(sig))continue;seen.add(sig);
     const disp=brand&&norm(name).indexOf(norm(brand))<0?name:name;
     out.push({id:'o'+h.code,off:1,code:h.code,n:disp,brand:brand.replace(/^./,c=>c.toUpperCase()),g,s:parseFloat(h.serving_quantity)||null});
     if(out.length>=8)break;
