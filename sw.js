@@ -1,5 +1,5 @@
 // Change ce numéro à chaque mise à jour de l'appli pour forcer le rafraîchissement
-const CACHE = 'glucides-v2';
+const CACHE = 'glucides-v3';
 const FILES = ['./', 'index.html', 'data.json', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

@@ -7,17 +7,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glucides">
+<meta name="theme-color" content="#14213d">
 <meta name="description" content="Calculez les glucides de vos aliments au gramme près, avec la table Ciqual de l'Anses.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Glucides">
-<meta name="theme-color" content="#14213d">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#14213d,#eef2f8);--mut:light-dark(#5b6678,#9aa6ba);--line:light-dark(#e6e9ef,#22304a);--card:light-dark(#f4f6f9,#16223a);--nav:#14213d;--acc:#ff5a36;--acc2:light-dark(#fff1ec,#3a1f18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#14213d,#eef2f8);--mut:light-dark(#5b6678,#9aa6ba);--line:light-dark(#e6e9ef,#22304a);--card:light-dark(#f4f6f9,#16223a);--nav:#14213d;--acc:#ff5a36;--acc2:light-dark(#fff1ec,#3a1f18);--top:env(safe-area-inset-top,0px)}
+html.sa{--top:max(env(safe-area-inset-top,0px),54px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -25,62 +25,60 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-inner-spin-button{-w
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa')</script>
 </head>
 <body>
 
 <style>
-header{background:var(--nav);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 20px}
-header .row{max-width:720px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-header h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
-header small{display:block;color:#aab6cc;font-size:13px;margin-top:4px}
-#tot{text-align:right;border:0;background:none;color:#fff;padding:0}
-#tot b{display:block;font-size:40px;line-height:1;font-weight:800;color:var(--acc)}
-#tot span{font-size:13px;color:#aab6cc}
+header{background:var(--nav);color:#fff;padding:calc(var(--top) + 14px) 18px 16px}
+header .row{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:28px;line-height:1.05;font-weight:800;display:flex;align-items:center;gap:8px}
+#info{border:0;background:rgb(255 255 255/.12);color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;font-weight:800;font-family:Georgia,serif;font-style:italic}
+#tot{text-align:right;border:0;background:none;color:#fff;padding:0;min-height:44px}
+#tot b{display:block;font-size:30px;line-height:1;font-weight:800;color:var(--acc)}
+#tot span{font-size:12px;color:#aab6cc}
 </style>
 <header>
   <div class="row">
-    <div><h1>Mes glucides</h1><small>Table Ciqual 2025 (Anses)</small></div>
-    <button id="tot" aria-label="Voir le repas"><b id="totv">0</b><span>g dans le repas</span></button>
+    <h1>Mes glucides <button id="info" aria-label="Infos et sources">i</button></h1>
+    <button id="tot" aria-label="Voir le repas"><b id="totv">0 g</b><span>repas en cours</span></button>
   </div>
 </header>
 
-
 <style>
-#inst{background:var(--acc);color:#fff;padding:12px 16px}
-#inst div{max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
-#inst p{margin:0;font-size:15px;font-weight:600;line-height:1.35}
-#inst button{flex:none;border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:800;background:#fff;color:var(--acc)}
-#inst .x{background:none;color:#fff;padding:0 8px;font-size:20px}
+#inst{background:var(--acc);color:#fff;padding:10px 16px}
+#inst div{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#inst p{margin:0;font-size:14px;font-weight:600;line-height:1.35}
+#inst button{flex:none;border:0;border-radius:10px;min-height:40px;padding:0 14px;font-weight:800;background:#fff;color:var(--acc)}
+#inst .x{background:none;color:#fff;padding:0 8px;font-size:18px}
 </style>
 <div id="inst" hidden><div><p id="instt"></p><span><button id="instb" hidden>Installer</button><button class="x" id="instx" aria-label="Fermer">✕</button></span></div></div>
 
 <style>
-main{max-width:720px;margin:0 auto;padding:14px 16px}
-.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
-.search input{width:100%;font-size:17px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+main{max-width:720px;margin:0 auto;padding:6px 16px 16px}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px}
+.search input{width:100%;font-size:17px;padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
 .search input:focus{border-color:var(--acc);outline:none}
-h2{font-size:20px;margin:18px 0 8px}
+h2{font-size:15px;font-weight:700;color:var(--mut);margin:18px 0 4px}
 .list{list-style:none;margin:0;padding:0}
-.it{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.it button.main{flex:1;text-align:left;background:none;border:0;padding:13px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
-.nm{font-size:15px;line-height:1.35}
-.nm em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
-.g{flex:none;text-align:right;font-weight:800;font-size:17px;white-space:nowrap}
-.g small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.it .main{flex:1;text-align:left;background:none;border:0;padding:14px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.nm{font-size:17px;font-weight:600;line-height:1.3}
+.g{flex:none;text-align:right;font-weight:800;font-size:18px;white-space:nowrap}
+.g small{font-weight:500;font-size:13px;color:var(--mut)}
 .star{flex:none;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mut)}
 .star.on{color:var(--acc)}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--acc2);color:var(--acc);margin-right:6px}
-.empty{color:var(--mut);padding:18px 0}
-.note{font-size:13px;color:var(--mut);margin:22px 0 8px}
+.det .nm{font-size:14px;font-weight:500}
+.det .g{font-size:15px}
+.more{width:100%;margin:14px 0 4px;border:1.5px dashed var(--line);background:none;border-radius:12px;min-height:46px;color:var(--mut);font-weight:600;font-size:14px}
+.empty{color:var(--mut);padding:18px 0;list-style:none}
 .btn{border:0;border-radius:12px;padding:12px 16px;min-height:44px;font-weight:700;background:var(--card)}
 .btn.p{background:var(--acc);color:#fff}
-.view[hidden]{display:none}
 </style>
 <main>
   <section class="view" id="v-search">
-    <div class="search"><input id="q" type="search" placeholder="Rechercher un aliment (ex : pâtes cuites)" autocomplete="off" enterkeyhint="search"></div>
-    <ul class="list" id="res"></ul>
-    <p class="note" id="hint">Astuce : précise « cuit » ou « cru », les glucides changent beaucoup (les pâtes sèches crues ont environ 2,5 fois plus de glucides que cuites).</p>
+    <div class="search"><input id="q" type="search" placeholder="Rechercher un aliment" autocomplete="off" autocorrect="off" enterkeyhint="search"></div>
+    <div id="res"></div>
   </section>
 
   <section class="view" id="v-fav" hidden>
@@ -91,7 +89,7 @@ h2{font-size:20px;margin:18px 0 8px}
   <section class="view" id="v-perso" hidden>
     <h2>Mes aliments</h2>
     <form id="pf" class="pf">
-      <label>Nom<input id="pn" required placeholder="ex : Pain de mie Harrys complet"></label>
+      <label>Nom<input id="pn" required placeholder="ex : Pain de mie complet Harrys"></label>
       <div class="mode">
         <button type="button" class="seg on" data-m="100">Pour 100 g</button>
         <button type="button" class="seg" data-m="por">Pour une portion</button>
@@ -113,12 +111,25 @@ h2{font-size:20px;margin:18px 0 8px}
     <div class="mt" id="mt"></div>
   </section>
 
-  <p class="note">Valeurs moyennes, en grammes de glucides pour 100 g. Pour un produit emballé, l'étiquette fait foi : ajoute-le dans « Mes aliments ».</p>
-  <p class="note">Source des données : Anses. 2025. Table de composition nutritionnelle des aliments Ciqual. <a href="https://ciqual.anses.fr/" style="color:inherit">ciqual.anses.fr</a></p>
-  <p class="note">Outil d'aide au comptage des glucides, à titre indicatif. Il ne calcule pas de dose d'insuline et ne remplace pas l'avis de votre équipe soignante. Vos données restent uniquement sur votre téléphone.</p>
+  <section class="view" id="v-info" hidden>
+    <h2>Infos</h2>
+    <div class="info">
+      <h3>D'où viennent les valeurs ?</h3>
+      <p>De la table Ciqual 2025 de l'Anses, la référence française de composition des aliments. Ce sont des valeurs moyennes, en grammes de glucides pour 100 g.</p>
+      <p class="src">Source : Anses. 2025. Table de composition nutritionnelle des aliments Ciqual. <a href="https://ciqual.anses.fr/">ciqual.anses.fr</a></p>
+      <h3>Produits emballés</h3>
+      <p>Pour un produit du commerce, l'étiquette fait foi : ajoute-le dans « Mes aliments » avec la valeur indiquée sur le paquet.</p>
+      <h3>Cuit ou cru ?</h3>
+      <p>Les glucides changent beaucoup selon la cuisson : 100 g de pâtes sèches crues en contiennent environ 73 g, contre 31 g une fois cuites. Pèse l'aliment tel que tu le manges.</p>
+      <h3>Tes données</h3>
+      <p>Tes favoris, tes aliments et ton repas restent uniquement sur ce téléphone. Aucun compte, rien n'est envoyé sur internet. Supprimer l'appli efface ces données.</p>
+      <h3>Important</h3>
+      <p>Outil d'aide au comptage des glucides, à titre indicatif. Il ne calcule pas de dose d'insuline et ne remplace pas l'avis de ton équipe soignante.</p>
+    </div>
+  </section>
 </main>
 <style>
-.pf{display:grid;gap:12px;background:var(--card);padding:16px;border-radius:16px;margin-bottom:10px}
+.pf{display:grid;gap:12px;background:var(--card);padding:16px;border-radius:16px;margin:8px 0 10px}
 .pf label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .pf input{font-size:16px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
 .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -126,14 +137,20 @@ h2{font-size:20px;margin:18px 0 8px}
 .seg{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;font-weight:600;font-size:14px}
 .seg.on{border-color:var(--acc);color:var(--acc)}
 .calc{margin:0;font-size:14px;color:var(--mut)}
+.calc:empty{display:none}
 .mt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0}
 .mt b{font-size:28px}
-.del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:20px}
+.del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:18px}
+.sub{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.info h3{font-size:17px;margin:20px 0 4px}
+.info p{margin:0 0 8px;color:var(--ink);font-size:15px}
+.info .src{color:var(--mut);font-size:13px}
+.info a{color:var(--acc)}
 </style>
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--nav);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:20}
-nav button{flex:1;max-width:180px;border:0;background:none;color:#aab6cc;font-size:13px;font-weight:700;padding:10px 4px 12px;display:grid;justify-items:center;gap:2px}
+nav button{flex:1;max-width:180px;border:0;background:none;color:#aab6cc;font-size:12px;font-weight:700;padding:9px 4px 8px;display:grid;justify-items:center;gap:2px}
 nav button.on{color:#fff}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on svg{stroke:var(--acc)}
@@ -148,21 +165,20 @@ nav i{font-style:normal;background:var(--acc);color:#fff;border-radius:9px;font-
 
 <style>
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0/.45)}
-.sheet[hidden]{display:none}
 .sh{width:100%;max-width:560px;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
-.sh h3{margin:0;font-size:19px;line-height:1.3}
-.sh .per{color:var(--mut);font-size:14px;margin:4px 0 16px}
-.gin{display:flex;align-items:center;gap:10px;border:2px solid var(--acc);border-radius:16px;padding:6px 16px}
+.sh h3{margin:0;font-size:22px;line-height:1.25}
+.sh .per{color:var(--mut);font-size:15px;margin:2px 0 14px}
+.gin{display:flex;align-items:center;gap:10px;border:2px solid var(--acc);border-radius:16px;padding:4px 16px}
 .gin input{flex:1;border:0;background:none;font-size:34px;font-weight:800;width:100%;padding:6px 0;outline:none}
 .gin span{font-size:20px;font-weight:700;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chips button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 14px;font-weight:600}
-.out{background:var(--nav);color:#fff;border-radius:18px;padding:16px 18px;margin:8px 0 14px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.out{background:var(--nav);color:#fff;border-radius:18px;padding:14px 18px;margin:8px 0 14px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .out b{font-size:44px;line-height:1;color:var(--acc)}
 .out span{color:#aab6cc;font-size:14px}
 .acts{display:flex;gap:10px}
 .acts .btn{flex:1}
-.det{font-size:13px;color:var(--mut);margin-top:12px}
+.sdet{font-size:12px;color:var(--mut);margin:12px 0 0}
 </style>
 <div class="sheet" id="sheet" hidden>
   <div class="sh" role="dialog" aria-modal="true" aria-labelledby="sn">
@@ -170,13 +186,13 @@ nav i{font-style:normal;background:var(--acc);color:#fff;border-radius:9px;font-
     <p class="per" id="sp"></p>
     <label class="gin"><input id="gw" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="Poids en grammes"><span>g</span></label>
     <div class="chips" id="chips"></div>
-    <div class="out"><span>Glucides</span><b id="gr">0</b></div>
+    <div class="out"><span>Glucides</span><b id="gr">0 g</b></div>
     <div class="acts">
       <button class="btn" id="sclose">Fermer</button>
-      <button class="btn" id="sfav" aria-label="Favori">☆ Favori</button>
+      <button class="btn" id="sfav">☆ Favori</button>
       <button class="btn p" id="sadd">Ajouter au repas</button>
     </div>
-    <p class="det" id="sdet"></p>
+    <p class="sdet" id="sdet"></p>
   </div>
 </div>
 
@@ -186,62 +202,67 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fr=(n,d=1)=>(Math.round(n*10**d)/10**d).toLocaleString('fr-FR',{maximumFractionDigits:d});
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe');
-
-let foods=[],groups=[],byId={};
-let favs=new Set(),perso=[],meal=[];
-let cur=null;
-
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-favs=new Set(ls.get('gl_favs',[]));perso=ls.get('gl_perso',[]);meal=ls.get('gl_meal',[]);
 
-function food(id){return byId[id]}
-function allFoods(){return perso.map(p=>({id:p.id,n:p.n,g:p.g,grp:'Mon aliment',mine:1})).concat(foods)}
+let foods=[],common=[],byId={},cur=null,showAll=false;
+let favs=new Set(ls.get('gl_favs',[])),perso=ls.get('gl_perso',[]),meal=ls.get('gl_meal',[]);
+const POP=['9811','9104','7001','4003','4032','13005','13039','20360','7200','32003','19593','19041'];
+
+const title=f=>f.sn||f.n;
+function index(){byId={};for(const f of foods)byId[f.id]=f;for(const p of perso)byId[p.id]={id:p.id,n:p.n,g:p.g,mine:1}}
+function match(t,key){for(const w of t)if(key.indexOf(w)<0)return -1;return key.indexOf(t[0])}
+
+/* lignes */
+function row(f,cls=''){
+  const on=favs.has(f.id);
+  return `<li class="it ${cls}"><button class="main" data-id="${esc(f.id)}"><span class="nm">${esc(title(f))}</span><span class="g">${fr(f.g)} g <small>/100 g</small></span></button><button class="star ${on?'on':''}" data-star="${esc(f.id)}" aria-label="Favori">${on?'★':'☆'}</button></li>`;
+}
 
 /* recherche */
-function search(q){
-  const t=norm(q).split(/[\s,]+/).filter(Boolean);
-  if(!t.length)return [];
-  const out=[];
-  for(const f of allFoods()){
-    const n=f.k||(f.k=norm(f.n));
-    let ok=true,first=99;
-    for(const w of t){const i=n.indexOf(w);if(i<0){ok=false;break}if(i<first)first=i}
-    if(!ok)continue;
-    let s=first+n.length/60;
-    if(n.startsWith(t[0]))s-=20;
-    if(f.mine)s-=30;
-    if(favs.has(f.id))s-=15;
-    out.push([s,f]);
-  }
-  return out.sort((a,b)=>a[0]-b[0]).slice(0,60).map(x=>x[1]);
-}
-function row(f){
-  const cook=/\bcuit|cuite/.test(f.k||norm(f.n))?'<span class="tag">cuit</span>':/\bcru\b|\bcrue\b/.test(f.k||norm(f.n))?'<span class="tag">cru</span>':'';
-  return `<li class="it"><button class="main" data-id="${esc(f.id)}"><span class="nm">${cook}${esc(f.n)}<em>${esc(f.grp||'')}</em></span><span class="g">${fr(f.g)}<small>g / 100 g</small></span></button><button class="star ${favs.has(f.id)?'on':''}" data-star="${esc(f.id)}" aria-label="Favori">${favs.has(f.id)?'★':'☆'}</button></li>`;
-}
 function renderSearch(){
-  const q=$('#q').value;
-  if(!foods.length){$('#res').innerHTML='<li class="empty">Chargement de la table Ciqual…</li>';return}
-  const r=search(q);
-  $('#res').innerHTML=q.trim()?(r.length?r.map(row).join(''):'<li class="empty">Aucun aliment trouvé. Essaie un autre mot, ou ajoute-le dans « Mes aliments ».</li>'):(favs.size?'<li class="empty">Tape un aliment, ou retrouve tes habitués dans Favoris.</li>':'<li class="empty">Tape un aliment pour commencer.</li>');
+  const box=$('#res');
+  if(!foods.length){box.innerHTML='<p class="empty">Chargement…</p>';return}
+  const q=$('#q').value.trim();
+  if(!q){
+    const fl=[...favs].map(id=>byId[id]).filter(Boolean);
+    box.innerHTML=(fl.length?'<h2>Mes favoris</h2><ul class="list">'+fl.map(f=>row(f)).join('')+'</ul>':'')
+      +'<h2>Les plus courants</h2><ul class="list">'+POP.map(c=>byId['c'+c]).filter(Boolean).map(f=>row(f)).join('')+'</ul>';
+    return;
+  }
+  const t=norm(q).split(/[\s,']+/).filter(Boolean);
+  const mine=perso.map(p=>byId[p.id]).filter(f=>match(t,norm(f.n))>=0);
+  const simple=common.map((c,i)=>[match(t,c.ck),c,i]).filter(x=>x[0]>=0).sort((a,b)=>(a[0]>0)-(b[0]>0)||a[2]-b[2]).map(x=>x[1]);
+  const top=mine.concat(simple);
+  const shown=new Set(top.map(f=>f.id));
+  const det=[];
+  for(const f of foods){if(shown.has(f.id))continue;const i=match(t,f.k);if(i>=0)det.push([i-(i===0?20:0)+f.n.length/60,f])}
+  det.sort((a,b)=>a[0]-b[0]);
+  let h='';
+  if(top.length)h+='<ul class="list">'+top.map(f=>row(f)).join('')+'</ul>';
+  if(det.length){
+    if(top.length&&!showAll)h+=`<button class="more" id="more">Voir ${det.length>99?'les':'les '+det.length} variantes détaillées</button>`;
+    else h+=(top.length?'<h2>Variantes détaillées</h2>':'')+'<ul class="list">'+det.slice(0,80).map(x=>row(x[1],'det')).join('')+'</ul>';
+  }
+  if(!h)h='<p class="empty">Aucun aliment trouvé. Essaie un autre mot, ou ajoute-le dans « Mes aliments ».</p>';
+  box.innerHTML=h;
 }
 function renderFav(){
-  const l=[...favs].map(food).filter(Boolean);
-  $('#favl').innerHTML=l.length?l.map(row).join(''):'<li class="empty">Pas encore de favori. Touche l\'étoile à côté d\'un aliment pour l\'ajouter ici.</li>';
+  const l=[...favs].map(id=>byId[id]).filter(Boolean);
+  $('#favl').innerHTML=l.length?l.map(f=>row(f)).join(''):'<li class="empty">Touche l\'étoile à côté d\'un aliment pour le retrouver ici.</li>';
 }
 function renderPerso(){
-  $('#persol').innerHTML=perso.length?perso.map(p=>`<li class="it"><button class="main" data-id="${esc(p.id)}"><span class="nm">${esc(p.n)}</span><span class="g">${fr(p.g)}<small>g / 100 g</small></span></button><button class="star" data-edit="${esc(p.id)}" aria-label="Modifier">✎</button><button class="del" data-pdel="${esc(p.id)}" aria-label="Supprimer">✕</button></li>`).join(''):'<li class="empty">Tes produits (avec l\'étiquette) et tes recettes apparaîtront ici et dans la recherche.</li>';
+  $('#persol').innerHTML=perso.length?perso.map(p=>`<li class="it"><button class="main" data-id="${esc(p.id)}"><span class="nm">${esc(p.n)}</span><span class="g">${fr(p.g)} g <small>/100 g</small></span></button><button class="star" data-edit="${esc(p.id)}" aria-label="Modifier">✎</button><button class="del" data-pdel="${esc(p.id)}" aria-label="Supprimer">✕</button></li>`).join(''):'<li class="empty">Tes produits (valeur de l\'étiquette) et tes recettes apparaîtront ici et dans la recherche.</li>';
 }
 function renderMeal(){
   let tot=0;
-  $('#meall').innerHTML=meal.length?meal.map((m,i)=>{tot+=m.c;return `<li class="it"><span class="main" style="flex:1;padding:13px 0;display:flex;justify-content:space-between;gap:12px"><span class="nm">${esc(m.n)}<em>${fr(m.w,0)} g</em></span><span class="g">${fr(m.c)} g</span></span><button class="del" data-mdel="${i}" aria-label="Retirer">✕</button></li>`}).join(''):'<li class="empty">Le repas est vide. Cherche un aliment, mets le poids, puis « Ajouter au repas ».</li>';
+  $('#meall').innerHTML=meal.length?meal.map((m,i)=>{tot+=m.c;return `<li class="it"><span class="main"><span class="nm">${esc(m.n)}<span class="sub">${fr(m.w,0)} g</span></span><span class="g">${fr(m.c)} g</span></span><button class="del" data-mdel="${i}" aria-label="Retirer">✕</button></li>`}).join(''):'<li class="empty">Le repas est vide. Choisis un aliment, mets le poids, puis « Ajouter au repas ».</li>';
   $('#mt').innerHTML=meal.length?`<button class="btn" id="mclear">Vider le repas</button><span>Total <b>${fr(tot)} g</b></span>`:'';
-  $('#totv').textContent=fr(tot);
+  $('#totv').textContent=fr(tot)+' g';
   const mc=$('#mc');mc.hidden=!meal.length;mc.textContent=meal.length;
 }
 function renderAll(){renderSearch();renderFav();renderPerso();renderMeal()}
 
-/* onglets */
+/* navigation */
 function show(v){
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -249,57 +270,53 @@ function show(v){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('#tot').onclick=()=>show('meal');
+$('#info').onclick=()=>show('info');
 
 /* fiche aliment */
-function open(id){
-  const f=food(id);if(!f)return;cur=f;
-  $('#sn').textContent=f.n;
-  $('#sp').textContent=fr(f.g)+' g de glucides pour 100 g'+(f.mine?' · mon aliment':'');
-  $('#sdet').textContent=f.mine?'':[f.s!=null?'dont sucres '+fr(f.s)+' g':'',f.fi!=null?'fibres '+fr(f.fi)+' g':''].filter(Boolean).join(' · ')+(f.s!=null||f.fi!=null?' (pour 100 g)':'');
-  const last=ls.get('gl_w',{})[id];
-  $('#gw').value=last||'';
-  $('#chips').innerHTML=[30,50,100,150,200,250].map(w=>`<button data-w="${w}">${w} g</button>`).join('');
+function openFood(id){
+  const f=byId[id];if(!f)return;cur=f;
+  $('#sn').textContent=title(f);
+  $('#sp').textContent=fr(f.g)+' g de glucides pour 100 g';
+  $('#sdet').textContent=f.mine?'Mon aliment':'Ciqual : '+f.n;
+  $('#gw').value=ls.get('gl_w',{})[id]||'';
+  $('#chips').innerHTML=[50,100,150,200,250].map(w=>`<button data-w="${w}">${w} g</button>`).join('');
   favBtn();calc();
   $('#sheet').hidden=false;
   setTimeout(()=>$('#gw').focus(),50);
 }
 function favBtn(){const on=favs.has(cur.id);$('#sfav').textContent=on?'★ Favori':'☆ Favori';$('#sfav').style.color=on?'var(--acc)':''}
-function calc(){const w=parseFloat($('#gw').value.replace(',','.'))||0;$('#gr').textContent=fr(cur.g*w/100)+' g';return w}
+function calc(){const w=parseFloat(String($('#gw').value).replace(',','.'))||0;$('#gr').textContent=fr(cur.g*w/100)+' g';return w}
 $('#gw').oninput=calc;
 $('#chips').onclick=e=>{const b=e.target.closest('[data-w]');if(b){$('#gw').value=b.dataset.w;calc()}};
-const close=()=>{$('#sheet').hidden=true;cur=null};
-$('#sclose').onclick=close;
-$('#sheet').onclick=e=>{if(e.target.id==='sheet')close()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)close()});
+const closeSheet=()=>{$('#sheet').hidden=true;cur=null};
+$('#sclose').onclick=closeSheet;
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 $('#sfav').onclick=()=>{toggleFav(cur.id);favBtn()};
 $('#sadd').onclick=()=>{
   const w=calc();if(!w){$('#gw').focus();return}
-  meal.push({id:cur.id,n:cur.n,w,c:Math.round(cur.g*w)/100});
+  meal.push({id:cur.id,n:title(cur),w,c:Math.round(cur.g*w)/100});
   ls.set('gl_meal',meal);
   const lw=ls.get('gl_w',{});lw[cur.id]=w;ls.set('gl_w',lw);
-  close();renderMeal();
+  closeSheet();renderMeal();
 };
 $('#gw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#sadd').click()});
 
-/* clics listes */
 document.body.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.star){toggleFav(b.dataset.star);return}
-  if(b.dataset.id&&b.classList.contains('main')){open(b.dataset.id);return}
+  if(b.dataset.id&&b.classList.contains('main')){openFood(b.dataset.id);return}
+  if(b.id==='more'){showAll=true;renderSearch();return}
   if(b.dataset.mdel!=null){meal.splice(+b.dataset.mdel,1);ls.set('gl_meal',meal);renderMeal();return}
   if(b.id==='mclear'){meal=[];ls.set('gl_meal',meal);renderMeal();return}
-  if(b.dataset.pdel){delPerso(b.dataset.pdel);return}
-  if(b.dataset.edit){editPerso(b.dataset.edit)}
+  if(b.dataset.pdel){perso=perso.filter(x=>x.id!==b.dataset.pdel);favs.delete(b.dataset.pdel);ls.set('gl_perso',perso);ls.set('gl_favs',[...favs]);index();renderAll();return}
+  if(b.dataset.edit)editPerso(b.dataset.edit);
 });
-let qt;$('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(renderSearch,80)};
+let qt;$('#q').oninput=()=>{showAll=false;clearTimeout(qt);qt=setTimeout(renderSearch,80)};
 
-/* favoris + mes aliments : localStorage + base de données perso */
-function toggleFav(id){
-  const on=!favs.has(id);
-  on?favs.add(id):favs.delete(id);
-  ls.set('gl_favs',[...favs]);
-    renderAll();
-}
+function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);ls.set('gl_favs',[...favs]);renderAll()}
+
+/* mes aliments */
 let mode='100',editing=null;
 document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b));$('#lpw').hidden=mode!=='por';$('#pw').required=mode==='por';$('#lgl').textContent=mode==='por'?'Glucides dans la portion (g)':'Glucides pour 100 g';pcalc()});
 function per100(){const g=parseFloat($('#pgl').value);if(isNaN(g))return null;if(mode==='100')return g;const w=parseFloat($('#pw').value);return w>0?g*100/w:null}
@@ -310,43 +327,37 @@ $('#pf').onsubmit=e=>{
   const n=$('#pn').value.trim(),g=per100();if(!n||g==null)return;
   const p={id:editing||'p'+Date.now().toString(36),n,g:Math.round(g*100)/100};
   const i=perso.findIndex(x=>x.id===p.id);i>=0?perso[i]=p:perso.unshift(p);
-  savePerso(p);resetForm();index();renderAll();
+  ls.set('gl_perso',perso);resetForm();index();renderAll();
 };
 function resetForm(){editing=null;$('#pf').reset();$('#pcancel').hidden=true;$('#psave').textContent='Enregistrer';document.querySelector('.seg[data-m="100"]').click()}
 $('#pcancel').onclick=resetForm;
 function editPerso(id){const p=perso.find(x=>x.id===id);if(!p)return;resetForm();editing=id;$('#pn').value=p.n;$('#pgl').value=p.g;$('#psave').textContent='Mettre à jour';$('#pcancel').hidden=false;$('#pn').focus()}
-function savePerso(p){ls.set('gl_perso',perso);}
-function delPerso(id){perso=perso.filter(x=>x.id!==id);favs.delete(id);ls.set('gl_perso',perso);ls.set('gl_favs',[...favs]);index();renderAll()}
 
-function index(){byId={};for(const f of allFoods())byId[f.id]=f}
-
-/* données Ciqual */
+/* données */
 fetch('data.json').then(r=>r.json()).then(d=>{
-  groups=d.g;
-  foods=d.a.map(a=>({id:'c'+a[5],n:a[0],g:a[1],s:a[2],fi:a[3],grp:groups[a[4]]}));
-  index();renderAll();
-}).catch(()=>{$('#res').innerHTML='<li class="empty">Impossible de charger la table. Recharge la page.</li>'});
-
+  foods=d.a.map(a=>({id:'c'+a[5],n:a[0],g:a[1],k:norm(a[0])}));
+  index();
+  common=d.c.map(c=>{const f=byId['c'+c[1]];if(!f)return null;f.sn=c[0];f.ck=norm(c[0]+' '+c[2]);return f}).filter(Boolean);
+  renderAll();
+}).catch(()=>{$('#res').innerHTML='<p class="empty">Impossible de charger les aliments. Relance l\'appli.</p>'});
 
 /* bandeau d'installation */
 {
-  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const standalone=document.documentElement.classList.contains('sa');
   let hid=false;try{hid=localStorage.getItem('gl_inst')==='1'}catch(e){}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const bar=$('#inst');
   $('#instx').onclick=()=>{bar.hidden=true;try{localStorage.setItem('gl_inst','1')}catch(e){}};
   if(!standalone&&!hid){
-    if(ios){$('#instt').innerHTML='Installe l\'appli : touche <b>Partager</b> <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="#fff" stroke-width="1.8" style="vertical-align:-3px"><path d="M8 1v11M4 5l4-4 4 4M3 8H1v9h14V8h-2"/></svg> en bas de Safari, puis <b>Sur l\'écran d\'accueil</b>.';bar.hidden=false}
+    if(ios){$('#instt').innerHTML='Installe l\'appli : touche <b>Partager</b> en bas de Safari, puis <b>Sur l\'écran d\'accueil</b>.';bar.hidden=false}
     let ev=null;
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#instt').textContent='Installe l\'appli sur ton téléphone, elle marche même sans internet.';$('#instb').hidden=false;bar.hidden=false});
     $('#instb').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;bar.hidden=true};
   }
 }
 
-/* mode hors ligne */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-
-index();renderAll();
+renderAll();
 }
 </script>
 </body>
