@@ -97,8 +97,8 @@ h1{margin:0;font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.01e
 .scan{position:relative;background:#2b2118;border-radius:28px;overflow:hidden;aspect-ratio:4/3;margin-top:18px;display:grid;place-items:center}
 #reader{position:absolute;inset:0}
 #reader video{width:100%!important;height:100%!important;object-fit:cover}
-#reader img,#reader__dashboard{display:none!important}
-.frame{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:4px solid #ffe1a8;border-radius:20px;box-shadow:0 0 0 999px rgb(43 33 24/.45);pointer-events:none}
+#reader img,#reader__dashboard,#qr-shaded-region,#reader canvas{display:none!important}
+.frame{position:absolute;left:8%;right:8%;top:28%;bottom:28%;border:4px solid #ffe1a8;border-radius:20px;box-shadow:0 0 0 999px rgb(43 33 24/.45);pointer-events:none}
 .scanmsg{position:relative;color:#fff8f0;text-align:center;padding:20px;font-size:16px;line-height:1.45}
 .scanmsg svg{width:56px;height:56px;fill:none;stroke:#ffe1a8;stroke-width:1.6;stroke-linecap:round;display:block;margin:0 auto 8px}
 .startbtn{border:0;background:#ffe1a8;color:#4a3300;border-radius:999px;min-height:52px;padding:0 24px;font-size:17px;font-weight:800;margin-top:14px}
@@ -496,9 +496,14 @@ async function startScan(){
   try{
     if(!scanner)scanner=new Html5Qrcode('reader',{verbose:false,useBarCodeDetectorIfSupported:true,formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E]});
     $('#scanmsg').hidden=true;$('#frame').hidden=false;busy=false;
-    await scanner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.floor(w*.76),height:Math.floor(h*.4)}),aspectRatio:4/3},code=>{if(busy)return;busy=true;if(navigator.vibrate)navigator.vibrate(60);stopScan();lookup(code)},()=>{});
+    const vc={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},advanced:[{focusMode:'continuous'}]};
+    await scanner.start({facingMode:'environment'},{fps:15,videoConstraints:vc,disableFlip:true},code=>{
+      if(busy||!validEAN(code))return;
+      busy=true;if(navigator.vibrate)navigator.vibrate(60);stopScan();lookup(code)},()=>{});
+    try{const tr=scanner.getRunningTrackCapabilities&&scanner.getRunningTrackCapabilities();if(tr&&tr.zoom&&tr.zoom.max>=1.5)await scanner.applyVideoConstraints({advanced:[{zoom:Math.min(1.5,tr.zoom.max)}]})}catch(e){}
   }catch(err){scanMsg('Impossible d\'ouvrir l\'appareil photo.<br><small>Autorise la caméra dans les réglages, ou tape le code en dessous.</small>','Réessayer')}
 }
+function validEAN(c){if(!/^\d{8}$|^\d{12,13}$/.test(c))return false;const d=c.padStart(13,'0').split('').map(Number);let t=0;for(let i=0;i<12;i++)t+=d[i]*(i%2?3:1);return (10-t%10)%10===d[12]||c.length===12}
 async function stopScan(){try{if(scanner&&scanner.isScanning)await scanner.stop()}catch(e){}}
 $('#manual').onsubmit=e=>{e.preventDefault();const c=$('#code').value.replace(/\D/g,'');if(c.length>=8){$('#code').blur();lookup(c)}};
 async function lookup(code){
@@ -541,7 +546,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 }
 
 /* mise à jour : change APP_V, version.json et le cache de sw.js à chaque version */
-const APP_V='8';
+const APP_V='9';
 async function checkUpdate(){try{const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(v&&v!==APP_V)$('#upd').hidden=false}catch(e){}}
 $('#updb').onclick=async()=>{$('#updb').textContent='…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
