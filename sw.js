@@ -1,5 +1,5 @@
 // Pour publier une mise à jour : augmente ce numéro, APP_V dans index.html et version.json
-const CACHE = 'glucides-v6';
+const CACHE = 'glucides-v7';
 const FILES = ['./', 'index.html', 'data.json', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'scanner.min.js'];
 

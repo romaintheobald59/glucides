@@ -30,7 +30,12 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-inner-spin-button{-w
 .wrap{max-width:680px;margin:0 auto;padding:0 16px}
 html.sa{--top:max(env(safe-area-inset-top,0px),47px)}
 </style>
-<script>if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa')</script>
+<script>
+(function(){var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+function fix(){var full=Math.abs(window.innerHeight-screen.height)<4||Math.abs(window.innerHeight-screen.width)<4;
+document.documentElement.classList.toggle('sa',!!(sa&&full))}
+fix();addEventListener('resize',fix)})();
+</script>
 </head>
 <body>
 
@@ -205,7 +210,13 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;st
 </nav>
 
 <style>
-.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgb(8 12 24/.45)}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgb(8 12 24/.45);transition:background .25s;overscroll-behavior:contain;touch-action:none}
+.sheet.closing{background:rgb(8 12 24/0)}
+.sh{transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;overscroll-behavior:contain}
+.sheet.opening .sh,.sheet.closing .sh{transform:translateY(100%)}
+.sh.drag{transition:none}
+.grab{cursor:grab}
+.grabzone{padding:6px 0 10px;margin:-10px 0 0}
 .sh{width:100%;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto}
 .grab{width:38px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 12px}
 .shh{display:flex;align-items:center;gap:12px}
@@ -230,7 +241,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;st
 </style>
 <div class="sheet" id="sheet" hidden>
   <div class="sh" role="dialog" aria-modal="true" aria-labelledby="sn">
-    <div class="grab"></div>
+    <div class="grabzone"><div class="grab"></div></div>
     <div class="shh"><span class="ic" id="sic"></span><div class="tx"><h3 id="sn"></h3><p id="sp"></p></div></div>
     <p class="warn" id="swarn" hidden></p>
     <div id="calcbox">
@@ -307,7 +318,8 @@ const offCache={};let offQ='',offT;
 async function searchOFF(q){
   const key=norm(q);
   if(offCache[key])return offCache[key];
-  const url='https://search.openfoodfacts.org/search?q='+encodeURIComponent(q+' countries:"en:france"')+'&page_size=30&sort_by=-unique_scans_n&fields=code,product_name_fr,product_name,brands,nutriments,serving_quantity';
+  const toks=q.replace(/[+\-!(){}\[\]^"~*?:\\\/&|]/g,' ').split(/\s+/).filter(Boolean);if(!toks.length)return [];if(/^[\p{L}\p{N}]+$/u.test(toks[toks.length-1]))toks[toks.length-1]+='*';
+  const url='https://search.openfoodfacts.org/search?q='+encodeURIComponent(toks.join(' ')+' countries:"en:france"')+'&page_size=30&sort_by=-unique_scans_n&fields=code,product_name_fr,product_name,brands,nutriments,serving_quantity';
   const d=await (await fetch(url)).json();
   const t=key.split(/\s+/).filter(Boolean),seen=new Set(),out=[];
   for(const h of d.hits||[]){
@@ -406,13 +418,37 @@ function openSheet(f,warn){
   const serv=f.s?[`<button data-w="${f.s}">1 portion · ${fr(f.s,0)} g</button>`]:[];
   $('#chips').innerHTML=serv.concat([50,100,150,200,250].map(w=>`<button data-w="${w}">${w} g</button>`)).join('');
   if(ok)calc();
-  $('#sheet').hidden=false;
+  const sh=$('#sheet');sh.classList.remove('closing');sh.classList.add('opening');sh.hidden=false;$('.sh').scrollTop=0;
+  document.documentElement.style.overflow='hidden';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.remove('opening')));
 }
 function favBtn(){if(!cur||cur.off)return;const on=favs.has(cur.id);$('#sfav').className=on?'on':'';$('#sfav').innerHTML=STAR+(on?'Favori':'Ajouter aux favoris')}
 function calc(){const w=parseFloat(String($('#gw').value).replace(',','.'))||0;$('#gr').textContent=fr(cur.g*w/100)+' g';if(w&&!cur.off){const lw=ls.get('gl_w',{});lw[cur.id]=w;ls.set('gl_w',lw)}return w}
 $('#gw').oninput=calc;
 $('#chips').onclick=e=>{const b=e.target.closest('[data-w]');if(b){$('#gw').value=b.dataset.w;calc()}};
-const closeSheet=()=>{$('#sheet').hidden=true;cur=null;if(view==='scan')resetScanUI()};
+const closeSheet=()=>{
+  const sh=$('#sheet');if(sh.hidden)return;
+  if(document.activeElement)document.activeElement.blur();
+  sh.classList.add('closing');$('.sh').style.transform='';
+  document.documentElement.style.overflow='';
+  setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing');cur=null;if(view==='scan')resetScanUI()},260);
+};
+/* glisser vers le bas pour fermer */
+{
+  const sh=$('.sh');let y0=null,dy=0,t0=0,canDrag=false;
+  sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;t0=Date.now();canDrag=sh.scrollTop<=0},{passive:true});
+  sh.addEventListener('touchmove',e=>{
+    if(y0==null)return;dy=e.touches[0].clientY-y0;
+    if(canDrag&&dy>0){e.preventDefault();if(document.activeElement&&document.activeElement.blur&&dy>12)document.activeElement.blur();sh.classList.add('drag');sh.style.transform='translateY('+dy+'px)'}
+  },{passive:false});
+  sh.addEventListener('touchend',()=>{
+    if(y0==null)return;sh.classList.remove('drag');
+    const fast=dy>40&&dy/(Date.now()-t0)>.5;
+    if(canDrag&&(dy>110||fast))closeSheet();else sh.style.transform='';
+    y0=null;dy=0;
+  });
+  $('#sheet').addEventListener('touchmove',e=>{if(!e.target.closest('.sh'))e.preventDefault()},{passive:false});
+}
 $('#sclose').onclick=closeSheet;
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
@@ -513,7 +549,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 }
 
 /* mise à jour : change APP_V, version.json et le cache de sw.js à chaque version */
-const APP_V='6';
+const APP_V='7';
 async function checkUpdate(){try{const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(v&&v!==APP_V)$('#upd').hidden=false}catch(e){}}
 $('#updb').onclick=async()=>{$('#updb').textContent='…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
