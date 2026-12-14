@@ -231,7 +231,9 @@ nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;st
 .acts button{flex:1;border:2px solid var(--line);border-radius:999px;min-height:56px;font-size:16px;font-weight:800;background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px}
 .acts button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
 .acts .on{color:#c2410c}.acts .on svg{fill:currentColor}
-.acts .pri{background:var(--dark);border-color:var(--dark);color:#fff}
+.acts .pri{background:var(--dark);border-color:var(--dark);color:#fff;flex:1.6}
+.acts #sfav.star{flex:none;width:56px;padding:0}
+.x2{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgb(255 255 255/.6);color:inherit;font-size:14px;font-weight:800;align-self:flex-start}
 .sdet{font-size:12px;color:var(--mut);margin:12px 0 0;text-align:center}
 .warn{font-size:15px;font-weight:600;color:#9a3412;background:#ffe4cc;border-radius:16px;padding:12px 14px;margin:12px 0 0;line-height:1.4}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:#fff;font-size:15px;font-weight:700;border-radius:999px;padding:12px 20px;z-index:40;white-space:nowrap}
@@ -239,14 +241,14 @@ nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;st
 <div class="sheet" id="sheet" hidden>
   <div class="sh" role="dialog" aria-modal="true" aria-labelledby="sn">
     <div class="grabzone"><div class="grab"></div></div>
-    <div class="shh" id="shh"><span class="ic" id="sic"></span><div><h3 id="sn"></h3><p id="sp"></p></div></div>
+    <div class="shh" id="shh"><span class="ic" id="sic"></span><div style="flex:1"><h3 id="sn"></h3><p id="sp"></p></div><button class="x2" id="sx" aria-label="Fermer">✕</button></div>
     <p class="warn" id="swarn" hidden></p>
     <div id="calcbox">
       <label class="gin"><input id="gw" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="Poids en grammes"><span>grammes</span></label>
       <div class="chips" id="chips"></div>
       <div class="out"><span>Glucides</span><b id="gr">0 g</b></div>
     </div>
-    <div class="acts"><button id="sfav"></button><button class="pri" id="sclose">OK</button></div>
+    <div class="acts"><button id="sfav"></button><button class="pri" id="sadd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter au repas</button></div>
     <p class="sdet" id="sdet"></p>
   </div>
 </div>
@@ -261,6 +263,49 @@ nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;st
 .ibar button{flex:none;border:0;background:var(--dark);color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:800;font-size:15px}
 .ibar .x{background:none;color:#162b58;padding:0 10px}
 </style>
+
+<style>
+#mbar{position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;max-width:480px;margin:0 auto;border:0;background:#ffe1a8;color:#4a3300;border-radius:22px;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 12px;box-shadow:0 10px 30px rgb(80 50 20/.18);text-align:left;transition:transform .2s}
+#mbar:active{transform:scale(.98)}
+#mbar .bi{flex:none;width:40px;height:40px;border-radius:14px;background:rgb(255 255 255/.6);display:grid;place-items:center}
+#mbar .bi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#mbar .bt{flex:1;line-height:1.2}
+#mbar .bt b{display:block;font-size:16px;font-weight:800}
+#mbar .bt span{font-size:13px;font-weight:600;opacity:.8}
+#mbar .bv{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+#mbar .bv small{font-size:13px}
+#mbar.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.05)}}
+body.hasmeal{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+body.hasmeal #upd,body.hasmeal .toast{bottom:calc(160px + env(safe-area-inset-bottom))}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.mhead h3{margin:0;font-size:24px;font-weight:800}
+.mlist{list-style:none;margin:0;padding:0;background:var(--card);border-radius:var(--r);border:2px solid var(--line);overflow:hidden}
+.mlist li{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px}
+.mlist li+li{border-top:2px solid var(--line)}
+.mlist .nm{flex:1;font-size:15px;font-weight:700;line-height:1.25}
+.mlist .w{flex:none;display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:0 8px}
+.mlist .w input{width:52px;border:0;background:none;font-size:16px;font-weight:700;text-align:right;height:38px;outline:none}
+.mlist .w span{font-size:13px;color:var(--mut);font-weight:700}
+.mlist .c{flex:none;width:62px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.mtot{background:var(--dark);color:#fff8f0;border-radius:var(--r);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.mtot span{font-size:16px;font-weight:700;opacity:.8}
+.mtot b{font-size:46px;line-height:1;font-weight:800;color:#ffe1a8;font-variant-numeric:tabular-nums}
+.mdone{display:block;width:100%;border:0;background:var(--dark);color:#fff;border-radius:999px;min-height:56px;margin-top:12px;font-size:17px;font-weight:800}
+.madd{display:block;width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:52px;margin-top:10px;font-size:16px;font-weight:800}
+.toast button{border:0;background:#ffe1a8;color:#4a3300;border-radius:999px;font-weight:800;font-size:14px;padding:6px 12px;margin-left:10px}
+</style>
+<button id="mbar" hidden aria-label="Voir mon repas"><span class="bi"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 12a7 7 0 0 0 14 0M9 8c0-2 1-3 3-4M13 8c0-2 1-3 3-4"/></svg></span><span class="bt"><b>Mon repas</b><span id="mcount"></span></span><span class="bv" id="mtotv"></span></button>
+<div class="sheet" id="msheet" hidden>
+  <div class="sh" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="grabzone"><div class="grab"></div></div>
+    <div class="mhead"><h3 id="mtitle">Mon repas</h3><button class="x2" id="mx" style="background:var(--card)" aria-label="Fermer">✕</button></div>
+    <ul class="mlist" id="mlist"></ul>
+    <div class="mtot"><span>Total glucides</span><b id="mtot">0 g</b></div>
+    <button class="mdone" id="mdone">Repas terminé</button>
+    <button class="madd" id="madd">Ajouter un aliment</button>
+  </div>
+</div>
 <div id="upd" hidden><p>Nouvelle version disponible</p><button id="updb">Mettre à jour</button></div>
 
 <script src="scanner.min.js" defer></script>
@@ -402,33 +447,34 @@ function openSheet(f,warn){
   $('#sn').textContent=title(f);
   $('#sp').textContent=ok?fr(f.g)+' g de glucides pour 100 g':(f.brand||'');
   $('#swarn').hidden=!warn;$('#swarn').textContent=warn||'';
-  $('#calcbox').hidden=!ok;
+  $('#calcbox').hidden=!ok;$('#sadd').hidden=!ok;
   $('#sdet').textContent=f.off?'Open Food Facts'+(f.brand?' · '+f.brand:'')+' · '+f.code:f.mine?(f.b?'Produit scanné · '+f.b:'Mon aliment'):'Ciqual : '+f.n;
   const saved=f.off&&perso.find(p=>p.b===f.code);
-  if(f.off){$('#sfav').className='';$('#sfav').textContent=saved?'Enregistré':(ok?'Enregistrer':'Ajouter à la main');$('#sfav').disabled=!!saved}
+  if(f.off){$('#sfav').className='';$('#sfav').removeAttribute('aria-label');$('#sfav').textContent=saved?'Enregistré':(ok?'Enregistrer':'Ajouter à la main');$('#sfav').disabled=!!saved}
   else{$('#sfav').disabled=false;favBtn()}
   $('#gw').value=ok?(ls.get('gl_w',{})[f.id]||''):'';
   const serv=f.s?[`<button data-w="${f.s}">1 portion · ${fr(f.s,0)} g</button>`]:[];
   $('#chips').innerHTML=serv.concat([50,100,150,200,250].map(w=>`<button data-w="${w}">${w} g</button>`)).join('');
   if(ok)calc();
-  const sh=$('#sheet');sh.classList.remove('closing');sh.classList.add('opening');sh.hidden=false;$('.sh').scrollTop=0;$('.sh').style.transform='';
-  document.documentElement.style.overflow='hidden';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.remove('opening')));
+  openS('#sheet');
 }
-function favBtn(){if(!cur||cur.off)return;const on=favs.has(cur.id);$('#sfav').className=on?'on':'';$('#sfav').innerHTML=STAR+(on?'Favori':'Favori')}
+function favBtn(){if(!cur||cur.off)return;const on=favs.has(cur.id);$('#sfav').className='star'+(on?' on':'');$('#sfav').innerHTML=STAR;$('#sfav').setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris')}
 function calc(){const w=parseFloat(String($('#gw').value).replace(',','.'))||0;$('#gr').textContent=fr(cur.g*w/100)+' g';if(w&&!cur.off){const lw=ls.get('gl_w',{});lw[cur.id]=w;ls.set('gl_w',lw)}return w}
 $('#gw').oninput=calc;
 $('#chips').onclick=e=>{const b=e.target.closest('[data-w]');if(b){$('#gw').value=b.dataset.w;calc()}};
-const closeSheet=()=>{
-  const sh=$('#sheet');if(sh.hidden)return;
+function openS(id){const sh=$(id);sh.classList.remove('closing');sh.classList.add('opening');sh.hidden=false;sh.querySelector('.sh').scrollTop=0;sh.querySelector('.sh').style.transform='';document.documentElement.style.overflow='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.remove('opening')))}
+function closeS(id,after){
+  const sh=$(id);if(sh.hidden)return;
   if(document.activeElement)document.activeElement.blur();
-  sh.classList.add('closing');$('.sh').style.transform='';
+  sh.classList.add('closing');sh.querySelector('.sh').style.transform='';
   document.documentElement.style.overflow='';
-  setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing');cur=null;if(view==='scan')resetScanUI()},280);
-};
-{
-  const sh=$('.sh');let y0=null,dy=0,t0=0,canDrag=false;
-  sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;t0=Date.now();canDrag=sh.scrollTop<=0},{passive:true});
+  setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing');if(after)after()},280);
+}
+const closeSheet=()=>closeS('#sheet',()=>{cur=null;if(view==='scan')resetScanUI()});
+const closeMeal=()=>closeS('#msheet');
+function dragClose(id,fn){
+  const box=$(id),sh=box.querySelector('.sh');let y0=null,dy=0,t0=0,canDrag=false;
+  sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;t0=Date.now();canDrag=sh.scrollTop<=0&&!e.target.closest('input')},{passive:true});
   sh.addEventListener('touchmove',e=>{
     if(y0==null)return;dy=e.touches[0].clientY-y0;
     if(canDrag&&dy>0){e.preventDefault();if(dy>12&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();sh.classList.add('drag');sh.style.transform='translateY('+dy+'px)'}
@@ -436,14 +482,15 @@ const closeSheet=()=>{
   sh.addEventListener('touchend',()=>{
     if(y0==null)return;sh.classList.remove('drag');
     const fast=dy>40&&dy/(Date.now()-t0)>.5;
-    if(canDrag&&(dy>110||fast))closeSheet();else sh.style.transform='';
+    if(canDrag&&(dy>110||fast))fn();else sh.style.transform='';
     y0=null;dy=0;
   });
-  $('#sheet').addEventListener('touchmove',e=>{if(!e.target.closest('.sh'))e.preventDefault()},{passive:false});
+  box.addEventListener('touchmove',e=>{if(!e.target.closest('.sh'))e.preventDefault()},{passive:false});
+  box.addEventListener('click',e=>{if(e.target===box)fn()});
 }
-$('#sclose').onclick=closeSheet;
-$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+dragClose('#sheet',closeSheet);dragClose('#msheet',closeMeal);
+$('#sx').onclick=closeSheet;$('#mx').onclick=closeMeal;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();if(!$('#msheet').hidden)closeMeal()}});
 $('#gw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gw').blur()});
 $('#sfav').onclick=()=>{
   if(!cur)return;
@@ -465,6 +512,36 @@ document.body.addEventListener('click',e=>{
 });
 let qt;$('#q').oninput=()=>{showAll=false;clearTimeout(qt);qt=setTimeout(renderSearch,120)};
 function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);ls.set('gl_favs',[...favs]);renderAll();favBtn()}
+
+/* repas */
+let meal=ls.get('gl_repas',[]);
+function saveMeal(){ls.set('gl_repas',meal)}
+function renderMeal(pop){
+  const tot=meal.reduce((a,m)=>a+m.g*m.w/100,0);
+  const bar=$('#mbar');bar.hidden=!meal.length;document.body.classList.toggle('hasmeal',meal.length>0);
+  $('#mcount').textContent=meal.length+(meal.length>1?' aliments':' aliment');
+  $('#mtotv').innerHTML=fr(tot)+'<small> g</small>';
+  if(pop){bar.classList.remove('pop');void bar.offsetWidth;bar.classList.add('pop')}
+  $('#mtot').textContent=fr(tot)+' g';
+  $('#mlist').innerHTML=meal.map((m,i)=>`<li><span class="dot" style="background:${P[m.c]?P[m.c][1]:'#eee'}"></span><span class="nm">${esc(m.n)}</span><label class="w"><input type="number" inputmode="decimal" step="any" min="0" value="${m.w}" data-mw="${i}" aria-label="Grammes"><span>g</span></label><span class="c" id="mc${i}">${fr(m.g*m.w/100)} g</span><button class="ib2 del" data-mdel="${i}" aria-label="Retirer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`).join('');
+}
+$('#sadd').onclick=()=>{
+  if(!cur||cur.g==null)return;const w=calc();if(!w){$('#gw').focus();toast('Indique le poids en grammes');return}
+  meal.push({n:title(cur),g:cur.g,w,c:cat(cur)});saveMeal();
+  closeSheet();renderMeal(true);toast('Ajouté au repas');
+};
+$('#mbar').onclick=()=>{renderMeal();openS('#msheet')};
+$('#mlist').addEventListener('input',e=>{const i=e.target.dataset.mw;if(i==null)return;const w=parseFloat(String(e.target.value).replace(',','.'))||0;meal[i].w=w;saveMeal();$('#mc'+i).textContent=fr(meal[i].g*w/100)+' g';const tot=meal.reduce((a,m)=>a+m.g*m.w/100,0);$('#mtot').textContent=fr(tot)+' g';$('#mtotv').innerHTML=fr(tot)+'<small> g</small>'});
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;meal.splice(+b.dataset.mdel,1);saveMeal();renderMeal();if(!meal.length)closeMeal()});
+$('#madd').onclick=()=>{closeMeal();show('search');setTimeout(()=>$('#q').focus(),300)};
+$('#mdone').onclick=()=>{
+  const old=meal.slice(),tot=old.reduce((a,m)=>a+m.g*m.w/100,0);
+  meal=[];saveMeal();closeMeal();renderMeal();
+  const d=document.createElement('div');d.className='toast';d.innerHTML='Repas terminé · '+fr(tot)+' g';
+  const u=document.createElement('button');u.textContent='Annuler';u.onclick=()=>{meal=old;saveMeal();renderMeal(true);d.remove()};
+  d.appendChild(u);document.body.appendChild(d);setTimeout(()=>d.remove(),5000);
+};
+renderMeal();
 
 /* mes aliments */
 let mode='100',editing=null;
@@ -546,7 +623,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 }
 
 /* mise à jour : change APP_V, version.json et le cache de sw.js à chaque version */
-const APP_V='9';
+const APP_V='10';
 async function checkUpdate(){try{const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(v&&v!==APP_V)$('#upd').hidden=false}catch(e){}}
 $('#updb').onclick=async()=>{$('#updb').textContent='…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
