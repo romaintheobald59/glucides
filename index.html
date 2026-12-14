@@ -632,7 +632,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   const done=ls.get('gl_counted',false);
   const count=()=>{if(done||!navigator.onLine)return Promise.resolve();
     return fetch(GC+'/count?p='+encodeURIComponent('/nouvel-utilisateur')+'&t='+encodeURIComponent('Nouvel utilisateur')+'&rnd='+Math.random().toString(36).slice(2),{mode:'no-cors'}).then(()=>ls.set('gl_counted',true)).catch(()=>{})};
-  count().then(()=>new Promise(r=>setTimeout(r,done?0:1500))).then(()=>fetch(GC+'/counter/'+encodeURIComponent('/nouvel-utilisateur')+'.json')).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count){const n=String(d.count).replace(/\s/g,'\u202f');ls.set('gl_users',n);showUsers(n)}}).catch(()=>{});
+  count().then(()=>new Promise(r=>setTimeout(r,done?0:1500))).then(()=>fetch(GC+'/counter/'+encodeURIComponent('/nouvel-utilisateur')+'.json')).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count&&String(d.count).trim()!=='0'){const n=String(d.count).replace(/\s/g,'\u202f');ls.set('gl_users',n);showUsers(n)}}).catch(()=>{});
 }
 
 /* mise à jour : change APP_V, version.json et le cache de sw.js à chaque version */
