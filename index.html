@@ -50,6 +50,7 @@ h1{margin:0;font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.01e
 .sbox input{flex:1;border:0;background:none;outline:none;font-size:17px;height:100%}
 .sbox input::placeholder{color:#b8a594}
 .sbox input::-webkit-search-cancel-button{display:none}
+.users{display:inline-block;margin:10px 0 0;background:#d3ecd6;color:#123f1b;font-size:14px;font-weight:700;border-radius:999px;padding:6px 14px}
 .clr{border:0;background:var(--bg);color:var(--mut);width:36px;height:36px;border-radius:50%;font-size:14px;display:grid;place-items:center}
 </style>
 
@@ -59,6 +60,7 @@ h1{margin:0;font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.01e
   <div class="wrap top">
     <div class="hrow"><h1>Glucides</h1><button class="rb" id="info" aria-label="Infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.4"/></svg></button></div>
     <p class="lead">Que manges-tu ?</p>
+    <p class="users" id="users" hidden></p>
     <label class="sbox"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="q" type="search" placeholder="Pâtes, pomme, Snickers…" autocomplete="off" autocorrect="off" enterkeyhint="search"><button class="clr" id="qclr" type="button" aria-label="Effacer" hidden>✕</button></label>
     <div id="res"></div>
   </div>
@@ -185,7 +187,7 @@ h1{margin:0;font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.01e
     <div class="info" style="background:#ffe4cc;color:#6a3510"><h3>Produits de marque et scan</h3><p>Open Food Facts (<a href="https://fr.openfoodfacts.org/">openfoodfacts.org</a>), base collaborative sous licence ODbL. Elle peut contenir des erreurs : l'étiquette du paquet fait foi.</p></div>
     <div class="info" style="background:#d3ecd6;color:#123f1b"><h3>Cuit ou cru</h3><p>100 g de pâtes sèches crues contiennent environ 73 g de glucides, contre 31 g une fois cuites. Pèse l'aliment tel que tu le manges.</p></div>
     <p class="sec">Confidentialité</p>
-    <div class="info" style="background:#d8e4ff;color:#162b58"><h3>Tes données</h3><p>Favoris et aliments perso restent uniquement sur ce téléphone, sans compte. Supprimer l'appli les efface. Pour les produits de marque, seul le mot cherché ou le code-barres est envoyé à Open Food Facts.</p></div>
+    <div class="info" style="background:#d8e4ff;color:#162b58"><h3>Tes données</h3><p>Favoris et aliments perso restent uniquement sur ce téléphone, sans compte. Supprimer l'appli les efface. Pour les produits de marque, seul le mot cherché ou le code-barres est envoyé à Open Food Facts. À la première ouverture, un signal anonyme est envoyé à GoatCounter pour compter le nombre d'utilisateurs, sans aucune donnée personnelle ni alimentaire.</p></div>
     <p class="sec">Important</p>
     <div class="info" style="background:#ffd0d6;color:#561320"><p>Outil d'aide au comptage des glucides, à titre indicatif. Il ne calcule pas de dose d'insuline et ne remplace pas l'avis de ton équipe soignante.</p></div>
     <p class="src" style="margin-bottom:20px">Lecteur de codes-barres : html5-qrcode (licence Apache 2.0).</p>
@@ -622,8 +624,19 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   }
 }
 
+/* compteur d'utilisateurs (GoatCounter, anonyme, une fois par téléphone) */
+{
+  const GC='https://romainapplis.goatcounter.com';
+  const showUsers=n=>{const el=$('#users');if(!n)return;el.textContent=String(n)==='1'?'1 personne utilise l\'appli':'Vous êtes '+n+' à utiliser l\'appli';el.hidden=false};
+  showUsers(ls.get('gl_users',''));
+  const done=ls.get('gl_counted',false);
+  const count=()=>{if(done||!navigator.onLine)return Promise.resolve();
+    return fetch(GC+'/count?p='+encodeURIComponent('/nouvel-utilisateur')+'&t='+encodeURIComponent('Nouvel utilisateur')+'&rnd='+Math.random().toString(36).slice(2),{mode:'no-cors'}).then(()=>ls.set('gl_counted',true)).catch(()=>{})};
+  count().then(()=>new Promise(r=>setTimeout(r,done?0:1500))).then(()=>fetch(GC+'/counter/'+encodeURIComponent('/nouvel-utilisateur')+'.json')).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count){const n=String(d.count).replace(/\s/g,'\u202f');ls.set('gl_users',n);showUsers(n)}}).catch(()=>{});
+}
+
 /* mise à jour : change APP_V, version.json et le cache de sw.js à chaque version */
-const APP_V='10';
+const APP_V='11';
 async function checkUpdate(){try{const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(v&&v!==APP_V)$('#upd').hidden=false}catch(e){}}
 $('#updb').onclick=async()=>{$('#updb').textContent='…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
